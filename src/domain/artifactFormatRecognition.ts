@@ -55,6 +55,8 @@ import { observePythonBytecodePrefix } from "./python/pythonBytecodeIdentity.js"
 import { hasEvtxHeader } from "./evtxArchive/evtxArchiveFormat.js";
 import { hasSqliteHeader } from "./sqliteFormat.js";
 import { recognizeTarPrefix, tarHeaderRefusal } from "./tarFormat.js";
+import { readGzipPrefix } from "./gzipPrefix.js";
+import { hasWarcHeader } from "./warcArchive/warcArchiveFormat.js";
 import {
   hasDdsHeader,
   hasGlbHeader,
@@ -137,6 +139,7 @@ export const STANDALONE_ARTIFACT_FORMATS = [
   "esp-nvs",
   "deb",
   "labview-rsrc",
+  "warc",
 ] as const;
 
 export type StandaloneArtifactFormat =
@@ -267,6 +270,14 @@ export const ARTIFACT_FORMAT_RECOGNIZERS: readonly ArtifactFormatRecognizer[] =
       (prefix) => hasWxapkgEncryptedMagic(prefix) || hasWxapkgHeader(prefix),
     ),
     when("apple-img4", hasImage4Prefix),
+    // A WARC record begins with its own version line, plain or gzip-wrapped.
+    ({ prefix }) => {
+      const decoded = readGzipPrefix(prefix);
+      return hasWarcHeader(prefix) ||
+        (decoded !== undefined && hasWarcHeader(decoded))
+        ? { state: "recognized", format: "warc" }
+        : undefined;
+    },
     when("mql-program", hasMqlProgramMagic),
     // An invalid tar header is refused only after those magics: their own
     // content can hold `ustar` at 257 without a valid tar checksum.

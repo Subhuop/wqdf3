@@ -144,6 +144,7 @@ export const ARTIFACT_FORMAT_IDS = [
   "esp-nvs",
   "deb",
   "labview-rsrc",
+  "warc",
   "unknown",
 ] as const;
 
@@ -213,6 +214,7 @@ const artifactContentFormatSchema = artifactFormatSchema.extract([
   "esp-nvs",
   "deb",
   "labview-rsrc",
+  "warc",
   "directory",
   "file",
   "unknown",

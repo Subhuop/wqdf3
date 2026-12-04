@@ -308,6 +308,7 @@ export interface ArtifactReader {
     | "bflt"
     | "esp-flash-image"
     | "fit"
+    | "windows-prefetch"
     | "swf"
     | "mcuboot"
     | "qualcomm-mbn"
